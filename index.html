@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wellnest — Wellness Challenges</title>
+  <script>
+    if (localStorage.getItem("wellnest-theme") === "night") {
+      document.documentElement.setAttribute("data-theme", "night");
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f8f5ef;
+      --bg-alt: #f2ede4;
+      --surface: #fffdf9;
+      --surface-2: #f6f2ea;
+      --text: #1b1d24;
+      --muted: #5d5a54;
+      --border: #e2dacd;
+      --primary: #1a1d26;
+      --primary-text: #fbf8f2;
+      --gold: #b8925a;
+      --gold-text: #7a5c2e;
+      --gold-grad: linear-gradient(135deg, #ecdcbc, #c9a267);
+      --ink-grad: linear-gradient(140deg, #1a1d26, #2b2f3d);
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    [data-theme="night"] {
+      --bg: #0e0f13;
+      --bg-alt: #13151b;
+      --surface: #181a21;
+      --surface-2: #20232c;
+      --text: #efe9de;
+      --muted: #aba497;
+      --border: #2c2f3a;
+      --primary: #dcc39a;
+      --primary-text: #0b0c10;
+      --gold-text: #dcc39a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--sans); line-height: 1.6; color: var(--text); background: var(--bg); transition: background 0.25s, color 0.25s; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
+    .container { width: min(100% - 2rem, 1140px); margin-inline: auto; }
+    .section { padding-block: 3.5rem; }
+    .section--alt { background: var(--bg-alt); }
+    .section--dark { background: var(--ink-grad); color: #efe9de; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+    h1, h2, h3, .brand__name { font-family: var(--serif); margin-top: 0; letter-spacing: -0.02em; }
+    h1 { font-size: clamp(2.2rem, 1.5rem + 3vw, 3.5rem); line-height: 1.1; margin-bottom: 1rem; }
+    h2 { font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.2rem); margin-bottom: 0.6rem; }
+    .eyebrow { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-text); margin: 0 0 0.6rem; }
+    .section--dark .eyebrow { color: #dcc39a; }
+    .lead { color: var(--muted); max-width: 56ch; margin-top: 0; }
+    .section--dark .lead { color: #c8c1b5; }
+    .section__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.75rem; }
+
+    .btn, .pill-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      padding: 0.55rem 1.15rem; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    }
+    .btn--primary, .pill-btn[aria-pressed="true"], .pill-btn[aria-selected="true"] {
+      background: var(--primary); color: var(--primary-text); border-color: transparent;
+    }
+    .btn--gold { background: var(--gold-grad); color: #0b0c10; border-color: transparent; }
+    .section--dark .pill-btn { background: rgba(255,255,255,0.08); color: #efe9de; border-color: rgba(255,255,255,0.2); }
+    .section--dark .pill-btn[aria-pressed="true"] { background: var(--gold-grad); color: #0b0c10; }
+
+    .site-header { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--border); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 66px; }
+    .brand { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 1.3rem; font-weight: 700; }
+    .nav-list { list-style: none; display: flex; gap: 1.2rem; margin: 0; padding: 0; }
+    .nav-list a { color: var(--muted); font-weight: 500; }
+    .nav-list a:hover { color: var(--text); }
+    .header-actions { display: flex; align-items: center; gap: 0.6rem; }
+    .menu-btn { display: none; }
+    .mobile-nav { padding: 0.75rem 1rem 1.25rem; border-top: 1px solid var(--border); }
+    .mobile-nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+
+    .hero-grid, .split-grid, .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+    .hero-grid { align-items: center; grid-template-columns: 1.1fr 0.9fr; }
+    .hero__accent { font-style: italic; color: var(--gold-text); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0; }
+    .hero-figure { margin: 0; position: relative; max-width: 380px; justify-self: center; }
+    .hero-figure svg { width: 100%; border-radius: 50%; box-shadow: 0 18px 40px rgba(0,0,0,0.14); }
+    .float-badge {
+      position: absolute; bottom: 8%; left: -6%; padding: 0.65rem 1rem; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border); box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+      font-size: 0.85rem;
+    }
+
+    .stats-band { background: #1a1d26; color: #efe9de; padding-block: 1.75rem; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; text-align: center; }
+    .stats-grid dd { margin: 0; font-family: var(--serif); font-size: 1.8rem; font-weight: 700; color: #dcc39a; }
+    .stats-grid dt { font-size: 0.85rem; color: #c2bab0; }
+
+    .filter-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+    .pills { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; margin: 0; padding: 0; }
+    .search-box { padding: 0.5rem 0.9rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); min-width: 220px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; list-style: none; padding: 0; margin: 0; }
+    .card {
+      display: flex; flex-direction: column; padding: 1.25rem; border-radius: 16px;
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    .card--dark { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16); color: #efe9de; }
+    .card--unlocked { border-color: #dcc39a; background: rgba(220,195,154,0.12); }
+    .card[hidden], .badge-item[hidden] { display: none; }
+    .card__top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    .tag { font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--surface-2); }
+    .card--dark .tag { background: rgba(255,255,255,0.14); color: #efe9de; }
+    .tag--gold { background: var(--gold-grad); color: #0b0c10; }
+    .medal {
+      width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+      font-family: var(--serif); font-weight: 700; background: var(--gold-grad); color: #0b0c10;
+    }
+    .medal--locked { background: rgba(255,255,255,0.12); color: #c8c1b5; border: 1px dashed rgba(255,255,255,0.35); }
+    .card p { color: var(--muted); font-size: 0.92rem; margin-top: 0; flex-grow: 1; }
+    .card--dark p { color: #c8c1b5; }
+    .progress-row { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.3rem; }
+    progress { width: 100%; height: 8px; border: 0; border-radius: 999px; background: var(--bg-alt); margin-bottom: 1rem; }
+    progress::-webkit-progress-bar { background: var(--bg-alt); border-radius: 999px; }
+    progress::-webkit-progress-value { background: var(--gold-grad); border-radius: 999px; }
+    .card__foot { display: flex; justify-content: space-between; align-items: center; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.85rem; }
+    .card--dark .card__foot { border-color: rgba(255,255,255,0.15); }
+    .pts { font-weight: 700; color: var(--gold-text); }
+    .card--dark .pts { color: #dcc39a; }
+
+    .badge-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 0 0 1.5rem; }
+    .badge-stats div, .metric-card { padding: 0.9rem 1.1rem; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); }
+    .badge-stats dt, .metric-card dt { font-size: 0.8rem; color: #c8c1b5; }
+    .badge-stats dd, .metric-card dd { margin: 0; font-family: var(--serif); font-size: 1.65rem; font-weight: 700; color: #dcc39a; }
+    .metric-card { background: var(--surface-2); border-color: var(--border); }
+    .metric-card dt { color: var(--muted); }
+    .metric-card dd { color: var(--gold-text); }
+
+    .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.45rem; border: 0; padding: 0; margin: 0.75rem 0 1rem; }
+    .day-btn { padding: 0.55rem 0.25rem; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+    .day-btn[aria-pressed="true"] { background: var(--gold-grad); color: #0b0c10; border-color: transparent; }
+
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    caption { text-align: left; padding: 0.9rem 1rem; font-family: var(--serif); font-weight: 700; border-bottom: 1px solid var(--border); }
+    th, td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 0.8rem; text-transform: uppercase; color: var(--muted); background: var(--surface-2); }
+    tbody tr:last-child td { border-bottom: 0; }
+
+    .form-box { display: grid; gap: 0.9rem; padding: 1.5rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); }
+    .form-stack { display: grid; gap: 0.9rem; }
+    [hidden] { display: none !important; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .field input, .field select { width: 100%; padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); }
+    .status-msg { margin: 0; padding: 0.7rem 0.9rem; border-radius: 8px; background: var(--surface-2); border-left: 4px solid var(--gold); font-size: 0.9rem; }
+
+    .profile-pill { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.25rem 0.75rem 0.25rem 0.3rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 0.85rem; font-weight: 600; }
+    .avatar-sm { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+    .profile-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    .profile-head figure { margin: 0; }
+    .profile-pic { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); background: var(--surface-2); }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+    .site-footer { background: #12141a; color: #c7c0b4; padding-block: 2rem; font-size: 0.875rem; }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+
+    @media (max-width: 900px) {
+      .hero-grid, .split-grid, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .stats-grid, .badge-stats { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .nav-list, .header-log-btn { display: none; }
+      .menu-btn { display: inline-flex; }
+      .stats-grid, .badge-stats, .form-row { grid-template-columns: 1fr; }
+      .float-badge { position: static; margin-top: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="11" fill="#f6efe2" stroke="#dcc39a" />
+          <circle cx="12" cy="10" r="3.5" fill="#b8925a" />
+          <path d="M6 17c2-2.5 4-3.5 6-3.5s4 1 6 3.5" fill="none" stroke="#1a1d26" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="brand__name">Wellnest</span>
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a href="#challenges">Challenges</a></li>
+          <li><a href="#achievements">Achievements</a></li>
+          <li><a href="#progress-check">Consistency</a></li>
+          <li><a href="#organizer">Organizer</a></li>
+          <li><a href="#account">Profile</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a class="profile-pill" href="#account">
+          <img id="header-avatar" class="avatar-sm" src="" alt="Member profile picture">
+          <span id="header-user-name">Guest</span>
+        </a>
+        <a class="btn btn--primary header-log-btn" href="#logger">Log activity</a>
+        <button type="button" id="theme-toggle" class="btn" aria-pressed="false">Night mode</button>
+        <button type="button" id="menu-toggle" class="btn menu-btn" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+      <ul>
+        <li><a href="#challenges">Challenges</a></li>
+        <li><a href="#achievements">Achievements</a></li>
+        <li><a href="#progress-check">Consistency</a></li>
+        <li><a href="#organizer">Organizer</a></li>
+        <li><a href="#account">Profile &amp; Login</a></li>
+        <li><a href="#leaderboard">Leaderboard</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="section" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">Wellness challenges for teams &amp; campuses</p>
+          <h1 id="hero-title">Small habits. <em class="hero__accent">Shared momentum.</em> A healthier rhythm.</h1>
+          <p class="lead">Join friendly challenges, create custom sprints and badges as an organizer, and check your weekly consistency.</p>
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="#challenges">Explore challenges &rarr;</a>
+            <a class="btn" href="#organizer">Organizer studio</a>
+          </div>
+        </div>
+
+        <figure class="hero-figure">
+          <svg viewBox="0 0 400 400" role="img" aria-label="Sunrise meditation on a green hill">
+            <rect width="400" height="400" fill="#e8d5b7" />
+            <circle cx="200" cy="180" r="46" fill="#fff6d6" />
+            <path d="M0 240 L90 190 L180 225 L290 175 L400 220 L400 400 L0 400 Z" fill="#6f8574" />
+            <path d="M0 290 Q180 245 400 285 L400 400 L0 400 Z" fill="#466141" />
+            <circle cx="200" cy="242" r="11" fill="#1a1d26" />
+            <path d="M186 258 h28 l4 30 h-36 Z" fill="#1a1d26" />
+          </svg>
+          <figcaption class="visually-hidden">Calm sunrise landscape representing daily wellness habits.</figcaption>
+          <aside class="float-badge"><strong id="hero-streak">6-day streak</strong> &middot; <span id="hero-consistency">86% consistent</span></aside>
+        </figure>
+      </div>
+    </section>
+
+    <section class="stats-band" aria-label="Community statistics">
+      <div class="container">
+        <dl class="stats-grid">
+          <div><dd id="stat-total-ch">3</dd><dt>Active challenges</dt></div>
+          <div><dd>12</dd><dt>Participants</dt></div>
+          <div><dd id="stat-total-logs">528</dd><dt>Activities logged</dt></div>
+          <div><dd>15,659</dd><dt>Points earned</dt></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="challenges" class="section" aria-labelledby="challenges-title">
+      <div class="container">
+        <header class="section__head">
+          <div>
+            <p class="eyebrow">Featured &amp; open</p>
+            <h2 id="challenges-title">Challenges worth joining</h2>
+          </div>
+          <label class="visually-hidden" for="challenge-search">Search challenges</label>
+          <input id="challenge-search" class="search-box" type="search" placeholder="Search challenges...">
+        </header>
+
+        <div class="filter-bar">
+          <fieldset class="pills">
+            <legend class="visually-hidden">Filter challenges by category</legend>
+            <button type="button" class="pill-btn ch-filter" data-cat="all" aria-pressed="true">All</button>
+            <button type="button" class="pill-btn ch-filter" data-cat="movement" aria-pressed="false">Movement</button>
+            <button type="button" class="pill-btn ch-filter" data-cat="hydration" aria-pressed="false">Hydration</button>
+            <button type="button" class="pill-btn ch-filter" data-cat="mindfulness" aria-pressed="false">Mindfulness</button>
+          </fieldset>
+          <p id="ch-status" class="lead" aria-live="polite"></p>
+        </div>
+
+        <div class="grid-3" id="challenge-list">
+          <article class="card ch-card" data-cat="movement" data-title="Movement Week" data-unit="mins">
+            <div class="card__top"><span class="tag">Movement</span><span class="tag tag--gold">Joined</span></div>
+            <h3>Movement Week</h3>
+            <p>Walk, stretch, or cycle for 30 active minutes daily over 10 days.</p>
+            <div class="progress-row"><span class="ch-progress-text">200 / 300 mins</span><strong class="ch-progress-pct">67%</strong></div>
+            <progress class="ch-progress-bar" value="200" max="300" aria-label="Movement Week progress"></progress>
+            <footer class="card__foot">
+              <span class="pts">200 pts</span>
+              <button type="button" class="pill-btn join-btn" aria-pressed="true">Joined</button>
+            </footer>
+          </article>
+
+          <article class="card ch-card" data-cat="hydration" data-title="Hydration Habit" data-unit="glasses">
+            <div class="card__top"><span class="tag">Hydration</span><span class="tag tag--gold">Joined</span></div>
+            <h3>Hydration Habit</h3>
+            <p>Drink 8 glasses of water every day for two steady weeks.</p>
+            <div class="progress-row"><span class="ch-progress-text">48 / 112 glasses</span><strong class="ch-progress-pct">43%</strong></div>
+            <progress class="ch-progress-bar" value="48" max="112" aria-label="Hydration Habit progress"></progress>
+            <footer class="card__foot">
+              <span class="pts">180 pts</span>
+              <button type="button" class="pill-btn join-btn" aria-pressed="true">Joined</button>
+            </footer>
+          </article>
+
+          <article class="card ch-card" data-cat="mindfulness" data-title="Ten Quiet Minutes" data-unit="mins">
+            <div class="card__top"><span class="tag">Mindfulness</span></div>
+            <h3>Ten Quiet Minutes</h3>
+            <p>Take 10 screen-free breathing minutes each morning for 7 days.</p>
+            <div class="progress-row"><span class="ch-progress-text">20 / 70 mins</span><strong class="ch-progress-pct">29%</strong></div>
+            <progress class="ch-progress-bar" value="20" max="70" aria-label="Ten Quiet Minutes progress"></progress>
+            <footer class="card__foot">
+              <span class="pts">150 pts</span>
+              <button type="button" class="pill-btn join-btn" aria-pressed="false">Join</button>
+            </footer>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="progress-check" class="section section--alt" aria-labelledby="progress-title">
+      <div class="container split-grid">
+        <article class="card">
+          <p class="eyebrow">Progress &amp; Consistency</p>
+          <h2 id="progress-title">Weekly consistency check</h2>
+          <p class="lead">Click days below to mark completed check-ins and measure your weekly rhythm.</p>
+
+          <fieldset class="days-grid">
+            <legend class="visually-hidden">Weekly check-in days</legend>
+            <button type="button" class="day-btn" aria-pressed="true">Mon</button>
+            <button type="button" class="day-btn" aria-pressed="true">Tue</button>
+            <button type="button" class="day-btn" aria-pressed="true">Wed</button>
+            <button type="button" class="day-btn" aria-pressed="true">Thu</button>
+            <button type="button" class="day-btn" aria-pressed="true">Fri</button>
+            <button type="button" class="day-btn" aria-pressed="true">Sat</button>
+            <button type="button" class="day-btn" aria-pressed="false">Sun</button>
+          </fieldset>
+
+          <div class="progress-row">
+            <span id="consistency-label">6 of 7 days checked in</span>
+            <strong id="consistency-pct">86%</strong>
+          </div>
+          <progress id="consistency-bar" value="6" max="7" aria-label="Weekly consistency percentage"></progress>
+
+          <dl class="badge-stats">
+            <div class="metric-card"><dt>Consistency</dt><dd id="metric-consistency">86%</dd></div>
+            <div class="metric-card"><dt>Active streak</dt><dd id="metric-streak">6 days</dd></div>
+            <div class="metric-card"><dt>Avg. challenge progress</dt><dd id="metric-overall">46%</dd></div>
+          </dl>
+        </article>
+
+        <aside id="logger">
+          <form id="activity-form" class="form-box">
+            <p class="eyebrow">Quick check-in</p>
+            <h2>Log activity</h2>
+            <div class="field">
+              <label for="act-ch">Challenge</label>
+              <select id="act-ch">
+                <option value="Movement Week">Movement Week</option>
+                <option value="Hydration Habit">Hydration Habit</option>
+                <option value="Ten Quiet Minutes">Ten Quiet Minutes</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="act-amt">Amount completed</label>
+              <input id="act-amt" type="number" min="1" max="500" value="30" required>
+            </div>
+            <button type="submit" class="btn btn--gold">Log activity</button>
+            <p id="log-msg" class="status-msg" role="status" aria-live="polite" hidden></p>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <section id="achievements" class="section section--dark" aria-labelledby="ach-title">
+      <div class="container">
+        <header class="section__head">
+          <div>
+            <p class="eyebrow">Badges &amp; Achievements</p>
+            <h2 id="ach-title">Milestones that reward consistency</h2>
+          </div>
+          <fieldset class="pills">
+            <legend class="visually-hidden">Filter badges</legend>
+            <button type="button" class="pill-btn badge-filter" data-status="all" aria-pressed="true">All</button>
+            <button type="button" class="pill-btn badge-filter" data-status="unlocked" aria-pressed="false">Unlocked</button>
+            <button type="button" class="pill-btn badge-filter" data-status="locked" aria-pressed="false">In progress</button>
+          </fieldset>
+        </header>
+
+        <dl class="badge-stats" aria-label="Achievement summary">
+          <div><dt>Unlocked</dt><dd id="stat-unlocked">2</dd></div>
+          <div><dt>In progress</dt><dd id="stat-locked">2</dd></div>
+          <div><dt>Bonus points</dt><dd id="stat-pts">125</dd></div>
+        </dl>
+
+        <ul class="grid-4" id="badge-list">
+          <li class="badge-item" data-status="unlocked" data-pts="50">
+            <article class="card card--dark card--unlocked">
+              <div class="card__top"><span class="medal">01</span><span class="tag tag--gold">Unlocked</span></div>
+              <h3>First Step</h3>
+              <p>Logged your very first wellness activity.</p>
+              <progress value="1" max="1" aria-label="First Step progress"></progress>
+              <footer class="card__foot"><span class="pts">+50 pts</span><time datetime="2026-11-18">Nov 18</time></footer>
+            </article>
+          </li>
+
+          <li class="badge-item" data-status="unlocked" data-pts="75">
+            <article class="card card--dark card--unlocked">
+              <div class="card__top"><span class="medal">02</span><span class="tag tag--gold">Unlocked</span></div>
+              <h3>Wellness Explorer</h3>
+              <p>Tried Movement, Hydration, and Mindfulness.</p>
+              <progress value="3" max="3" aria-label="Wellness Explorer progress"></progress>
+              <footer class="card__foot"><span class="pts">+75 pts</span><time datetime="2026-11-25">Nov 25</time></footer>
+            </article>
+          </li>
+
+          <li class="badge-item" data-status="locked" data-pts="100">
+            <article class="card card--dark">
+              <div class="card__top"><span class="medal medal--locked">03</span><span class="tag">In progress</span></div>
+              <h3>Week Warrior</h3>
+              <p>Keep a 7-day wellness streak (6 / 7 days).</p>
+              <progress value="6" max="7" aria-label="Week Warrior progress"></progress>
+              <footer class="card__foot">
+                <span class="pts">+100 pts</span>
+                <button type="button" class="btn btn--gold claim-btn">Claim</button>
+              </footer>
+            </article>
+          </li>
+
+          <li class="badge-item" data-status="locked" data-pts="150" id="finisher-item">
+            <article class="card card--dark">
+              <div class="card__top"><span class="medal medal--locked">04</span><span class="tag">In progress</span></div>
+              <h3>Challenge Finisher</h3>
+              <p>Reach 300 / 300 mins in Movement Week.</p>
+              <progress id="finisher-bar" value="200" max="300" aria-label="Challenge Finisher progress"></progress>
+              <footer class="card__foot"><span class="pts">+150 pts</span><a href="#logger">Log mins &rarr;</a></footer>
+            </article>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="organizer" class="section" aria-labelledby="org-title">
+      <div class="container">
+        <header class="section__head">
+          <div>
+            <p class="eyebrow">Organizer Workspace</p>
+            <h2 id="org-title">Create challenges &amp; custom badges</h2>
+            <p class="lead">Add new team challenges or design custom achievement badges instantly.</p>
+          </div>
+        </header>
+
+        <div class="grid-2">
+          <form id="add-challenge-form" class="form-box">
+            <h3>Add a challenge</h3>
+            <div class="field">
+              <label for="new-ch-title">Challenge title</label>
+              <input id="new-ch-title" type="text" placeholder="e.g., Morning Stretch" required>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="new-ch-cat">Category</label>
+                <select id="new-ch-cat">
+                  <option value="movement">Movement</option>
+                  <option value="hydration">Hydration</option>
+                  <option value="mindfulness">Mindfulness</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="new-ch-pts">Reward points</label>
+                <input id="new-ch-pts" type="number" min="10" max="1000" value="200" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="new-ch-goal">Goal target</label>
+                <input id="new-ch-goal" type="number" min="1" max="10000" value="150" required>
+              </div>
+              <div class="field">
+                <label for="new-ch-unit">Unit</label>
+                <input id="new-ch-unit" type="text" value="mins" required>
+              </div>
+            </div>
+            <button type="submit" class="btn btn--primary">Publish challenge</button>
+            <p id="org-ch-msg" class="status-msg" role="status" aria-live="polite" hidden></p>
+          </form>
+
+          <form id="add-badge-form" class="form-box">
+            <h3>Make a badge</h3>
+            <div class="field">
+              <label for="new-badge-name">Badge name</label>
+              <input id="new-badge-name" type="text" placeholder="e.g., Early Riser" required>
+            </div>
+            <div class="field">
+              <label for="new-badge-desc">How to earn it</label>
+              <input id="new-badge-desc" type="text" placeholder="e.g., Log 5 morning check-ins" required>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="new-badge-target">Target count</label>
+                <input id="new-badge-target" type="number" min="1" max="100" value="5" required>
+              </div>
+              <div class="field">
+                <label for="new-badge-pts">Bonus points</label>
+                <input id="new-badge-pts" type="number" min="10" max="500" value="100" required>
+              </div>
+            </div>
+            <button type="submit" class="btn btn--gold">Create badge</button>
+            <p id="org-badge-msg" class="status-msg" role="status" aria-live="polite" hidden></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="leaderboard" class="section section--alt" aria-labelledby="lb-title">
+      <div class="container">
+        <header class="section__head">
+          <div>
+            <p class="eyebrow">Community standings</p>
+            <h2 id="lb-title">Leaderboard</h2>
+          </div>
+          <div class="pills" role="tablist" aria-label="Leaderboard view">
+            <button type="button" class="pill-btn tab-btn" role="tab" aria-selected="true" data-board="weekly">Weekly</button>
+            <button type="button" class="pill-btn tab-btn" role="tab" aria-selected="false" data-board="overall">Overall</button>
+          </div>
+        </header>
+
+        <table id="board-weekly">
+          <caption>Top members — Last 7 days</caption>
+          <thead><tr><th scope="col">Rank</th><th scope="col">Name</th><th scope="col">Streak</th><th scope="col">Points</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Arjun Iyer</td><td>7 days</td><td><strong>837 pts</strong></td></tr>
+            <tr><td>2</td><td>Ananya Sharma</td><td>6 days</td><td><strong>798 pts</strong></td></tr>
+            <tr><td>3</td><td>Daniel Fernandes</td><td>5 days</td><td><strong>740 pts</strong></td></tr>
+          </tbody>
+        </table>
+
+        <table id="board-overall" hidden>
+          <caption>All-time standings</caption>
+          <thead><tr><th scope="col">Rank</th><th scope="col">Name</th><th scope="col">Best streak</th><th scope="col">Points</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Ananya Sharma</td><td>14 days</td><td><strong>2,890 pts</strong></td></tr>
+            <tr><td>2</td><td>Arjun Iyer</td><td>12 days</td><td><strong>2,740 pts</strong></td></tr>
+            <tr><td>3</td><td>Daniel Fernandes</td><td>11 days</td><td><strong>2,510 pts</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="account" class="section" aria-labelledby="account-title">
+      <div class="container">
+        <header class="section__head">
+          <div>
+            <p class="eyebrow">Member Account</p>
+            <h2 id="account-title">Login &amp; Profile</h2>
+          </div>
+        </header>
+
+        <div class="grid-2">
+          <article class="card">
+            <h3>Sign in</h3>
+            <form id="login-form" class="form-stack">
+              <div class="field">
+                <label for="login-name">Full name</label>
+                <input id="login-name" type="text" placeholder="e.g., Ananya Sharma" required>
+              </div>
+              <div class="field">
+                <label for="login-email">Email</label>
+                <input id="login-email" type="email" placeholder="e.g., ananya@wellnest.app" required>
+              </div>
+              <div class="field">
+                <label for="login-role">Role</label>
+                <select id="login-role">
+                  <option value="Member">Member</option>
+                  <option value="Organizer">Organizer</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn--primary">Sign in</button>
+            </form>
+
+            <div id="logged-in-box" hidden>
+              <p class="status-msg" id="login-welcome"></p>
+              <div class="hero-actions">
+                <button type="button" id="logout-btn" class="btn">Sign out</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="profile-head">
+              <figure>
+                <img id="profile-pic" class="profile-pic" src="" alt="Your profile picture">
+              </figure>
+              <div>
+                <h3 id="profile-name">Guest Member</h3>
+                <p id="profile-meta" class="lead">Sign in or customize your profile below.</p>
+              </div>
+            </div>
+
+            <form id="profile-form" class="form-stack">
+              <div class="field">
+                <label for="pic-upload">Upload profile picture</label>
+                <input id="pic-upload" type="file" accept="image/*">
+              </div>
+
+              <div class="preset-row" role="group" aria-label="Preset profile pictures">
+                <span class="tag">Quick avatars:</span>
+                <button type="button" class="pill-btn avatar-preset" data-avatar="sunrise">Sunrise</button>
+                <button type="button" class="pill-btn avatar-preset" data-avatar="forest">Forest</button>
+                <button type="button" class="pill-btn avatar-preset" data-avatar="ocean">Ocean</button>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="edit-name">Display name</label>
+                  <input id="edit-name" type="text" placeholder="Your name">
+                </div>
+                <div class="field">
+                  <label for="edit-bio">Wellness goal</label>
+                  <input id="edit-bio" type="text" placeholder="e.g., 30 mins walk daily">
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn--gold">Save profile</button>
+              <p id="profile-msg" class="status-msg" role="status" aria-live="polite" hidden></p>
+            </form>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <small>&copy; <time datetime="2026">2026</time> Wellnest. Non-clinical wellness challenges.</small>
+      <a href="#top">Back to top &uarr;</a>
+    </div>
+  </footer>
+
+  <script>
+    function applyTheme(mode) {
+      var btn = document.getElementById("theme-toggle");
+      if (mode === "night") {
+        document.documentElement.setAttribute("data-theme", "night");
+        localStorage.setItem("wellnest-theme", "night");
+        btn.setAttribute("aria-pressed", "true");
+        btn.textContent = "Day mode";
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        localStorage.setItem("wellnest-theme", "day");
+        btn.setAttribute("aria-pressed", "false");
+        btn.textContent = "Night mode";
+      }
+    }
+
+    function updateProgressSummary() {
+      var bars = document.querySelectorAll(".ch-progress-bar");
+      var sum = 0;
+      for (var i = 0; i < bars.length; i++) {
+        sum += (Number(bars[i].value) / Number(bars[i].max)) * 100;
+      }
+      var avg = bars.length > 0 ? Math.round(sum / bars.length) : 0;
+      document.getElementById("metric-overall").textContent = avg + "%";
+      document.getElementById("stat-total-ch").textContent = String(bars.length);
+    }
+
+    function updateConsistency() {
+      var dayBtns = document.querySelectorAll(".day-btn");
+      var done = 0;
+      for (var i = 0; i < dayBtns.length; i++) {
+        if (dayBtns[i].getAttribute("aria-pressed") === "true") done++;
+      }
+      var pct = Math.round((done / dayBtns.length) * 100);
+      document.getElementById("consistency-bar").value = done;
+      document.getElementById("consistency-label").textContent = done + " of 7 days checked in";
+      document.getElementById("consistency-pct").textContent = pct + "%";
+      document.getElementById("metric-consistency").textContent = pct + "%";
+      document.getElementById("metric-streak").textContent = done + " days";
+      document.getElementById("hero-streak").textContent = done + "-day streak";
+      document.getElementById("hero-consistency").textContent = pct + "% consistent";
+    }
+
+    function updateBadgeStats() {
+      var items = document.querySelectorAll("#badge-list .badge-item");
+      var unlocked = 0, locked = 0, pts = 0;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].getAttribute("data-status") === "unlocked") {
+          unlocked++;
+          pts += Number(items[i].getAttribute("data-pts"));
+        } else {
+          locked++;
+        }
+      }
+      document.getElementById("stat-unlocked").textContent = unlocked;
+      document.getElementById("stat-locked").textContent = locked;
+      document.getElementById("stat-pts").textContent = pts;
+    }
+
+    function unlockBadge(item) {
+      item.setAttribute("data-status", "unlocked");
+      item.querySelector(".card").classList.add("card--unlocked");
+      item.querySelector(".medal").classList.remove("medal--locked");
+      var tag = item.querySelector(".tag");
+      tag.textContent = "Unlocked";
+      tag.classList.add("tag--gold");
+      var bar = item.querySelector("progress");
+      bar.value = bar.max;
+      var action = item.querySelector(".claim-btn, a");
+      if (action) action.outerHTML = "<time>Today</time>";
+      updateBadgeStats();
+    }
+
+    function wireJoinButton(btn) {
+      btn.addEventListener("click", function () {
+        var joined = btn.getAttribute("aria-pressed") === "true";
+        btn.setAttribute("aria-pressed", String(!joined));
+        btn.textContent = joined ? "Join" : "Joined";
+      });
+    }
+
+    function wireClaimButton(btn, filterFn) {
+      btn.addEventListener("click", function () {
+        unlockBadge(btn.closest(".badge-item"));
+        filterFn();
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      applyTheme(localStorage.getItem("wellnest-theme") === "night" ? "night" : "day");
+
+      document.getElementById("theme-toggle").addEventListener("click", function () {
+        var isNight = document.documentElement.getAttribute("data-theme") === "night";
+        applyTheme(isNight ? "day" : "night");
+      });
+
+      var menuBtn = document.getElementById("menu-toggle");
+      var mobileNav = document.getElementById("mobile-nav");
+      menuBtn.addEventListener("click", function () {
+        mobileNav.hidden = !mobileNav.hidden;
+        menuBtn.setAttribute("aria-expanded", String(!mobileNav.hidden));
+      });
+
+      var activeCat = "all";
+      var chFilters = document.querySelectorAll(".ch-filter");
+      var chSearch = document.getElementById("challenge-search");
+      function filterChallenges() {
+        var chCards = document.querySelectorAll(".ch-card");
+        var q = chSearch.value.toLowerCase().trim(), shown = 0;
+        for (var i = 0; i < chCards.length; i++) {
+          var ok = (activeCat === "all" || chCards[i].getAttribute("data-cat") === activeCat) &&
+                   chCards[i].getAttribute("data-title").toLowerCase().indexOf(q) !== -1;
+          chCards[i].hidden = !ok;
+          if (ok) shown++;
+        }
+        for (var j = 0; j < chFilters.length; j++) {
+          chFilters[j].setAttribute("aria-pressed", String(chFilters[j].getAttribute("data-cat") === activeCat));
+        }
+        document.getElementById("ch-status").textContent = "Showing " + shown + " challenge(s).";
+      }
+      for (var i = 0; i < chFilters.length; i++) {
+        chFilters[i].addEventListener("click", function () {
+          activeCat = this.getAttribute("data-cat");
+          filterChallenges();
+        });
+      }
+      chSearch.addEventListener("input", filterChallenges);
+      filterChallenges();
+
+      var joins = document.querySelectorAll(".join-btn");
+      for (var i = 0; i < joins.length; i++) wireJoinButton(joins[i]);
+
+      var dayBtns = document.querySelectorAll(".day-btn");
+      for (var i = 0; i < dayBtns.length; i++) {
+        dayBtns[i].addEventListener("click", function () {
+          var active = this.getAttribute("aria-pressed") === "true";
+          this.setAttribute("aria-pressed", String(!active));
+          updateConsistency();
+        });
+      }
+      updateConsistency();
+      updateProgressSummary();
+
+      var badgeFilters = document.querySelectorAll(".badge-filter");
+      var activeBadge = "all";
+      function filterBadges() {
+        var badgeItems = document.querySelectorAll(".badge-item");
+        for (var i = 0; i < badgeItems.length; i++) {
+          badgeItems[i].hidden = activeBadge !== "all" && badgeItems[i].getAttribute("data-status") !== activeBadge;
+        }
+        for (var j = 0; j < badgeFilters.length; j++) {
+          badgeFilters[j].setAttribute("aria-pressed", String(badgeFilters[j].getAttribute("data-status") === activeBadge));
+        }
+      }
+      for (var i = 0; i < badgeFilters.length; i++) {
+        badgeFilters[i].addEventListener("click", function () {
+          activeBadge = this.getAttribute("data-status");
+          filterBadges();
+        });
+      }
+      var claims = document.querySelectorAll(".claim-btn");
+      for (var i = 0; i < claims.length; i++) wireClaimButton(claims[i], filterBadges);
+      updateBadgeStats();
+
+      document.getElementById("add-challenge-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var title = document.getElementById("new-ch-title").value.trim();
+        var cat = document.getElementById("new-ch-cat").value;
+        var pts = document.getElementById("new-ch-pts").value;
+        var goal = document.getElementById("new-ch-goal").value;
+        var unit = document.getElementById("new-ch-unit").value.trim();
+        if (!title || !unit) return;
+
+        var catName = cat.charAt(0).toUpperCase() + cat.slice(1);
+        var card = document.createElement("article");
+        card.className = "card ch-card";
+        card.setAttribute("data-cat", cat);
+        card.setAttribute("data-title", title);
+        card.setAttribute("data-unit", unit);
+        card.innerHTML =
+          '<div class="card__top"><span class="tag">' + catName + '</span><span class="tag tag--gold">New</span></div>' +
+          '<h3>' + title + '</h3>' +
+          '<p>Organizer challenge: reach ' + goal + ' ' + unit + '.</p>' +
+          '<div class="progress-row"><span class="ch-progress-text">0 / ' + goal + ' ' + unit + '</span><strong class="ch-progress-pct">0%</strong></div>' +
+          '<progress class="ch-progress-bar" value="0" max="' + goal + '"></progress>' +
+          '<footer class="card__foot"><span class="pts">' + pts + ' pts</span><button type="button" class="pill-btn join-btn" aria-pressed="false">Join</button></footer>';
+
+        document.getElementById("challenge-list").appendChild(card);
+        wireJoinButton(card.querySelector(".join-btn"));
+
+        var opt = document.createElement("option");
+        opt.value = title;
+        opt.textContent = title;
+        document.getElementById("act-ch").appendChild(opt);
+
+        filterChallenges();
+        updateProgressSummary();
+        this.reset();
+        var msg = document.getElementById("org-ch-msg");
+        msg.hidden = false;
+        msg.textContent = "Published \"" + title + "\" to Challenges and Activity Logger.";
+      });
+
+      document.getElementById("add-badge-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = document.getElementById("new-badge-name").value.trim();
+        var desc = document.getElementById("new-badge-desc").value.trim();
+        var target = document.getElementById("new-badge-target").value;
+        var pts = document.getElementById("new-badge-pts").value;
+        if (!name || !desc) return;
+
+        var count = document.querySelectorAll("#badge-list .badge-item").length + 1;
+        var numLabel = count < 10 ? "0" + count : String(count);
+
+        var li = document.createElement("li");
+        li.className = "badge-item";
+        li.setAttribute("data-status", "locked");
+        li.setAttribute("data-pts", pts);
+        li.innerHTML =
+          '<article class="card card--dark">' +
+          '<div class="card__top"><span class="medal medal--locked">' + numLabel + '</span><span class="tag">In progress</span></div>' +
+          '<h3>' + name + '</h3>' +
+          '<p>' + desc + ' (0 / ' + target + ')</p>' +
+          '<progress value="0" max="' + target + '"></progress>' +
+          '<footer class="card__foot"><span class="pts">+' + pts + ' pts</span><button type="button" class="btn btn--gold claim-btn">Claim</button></footer>' +
+          '</article>';
+
+        document.getElementById("badge-list").appendChild(li);
+        wireClaimButton(li.querySelector(".claim-btn"), filterBadges);
+        updateBadgeStats();
+        filterBadges();
+        this.reset();
+        var msg = document.getElementById("org-badge-msg");
+        msg.hidden = false;
+        msg.textContent = "Created badge \"" + name + "\" in Achievements.";
+      });
+
+      var tabs = document.querySelectorAll(".tab-btn");
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].addEventListener("click", function () {
+          var board = this.getAttribute("data-board");
+          for (var j = 0; j < tabs.length; j++) tabs[j].setAttribute("aria-selected", String(tabs[j] === this));
+          document.getElementById("board-weekly").hidden = board !== "weekly";
+          document.getElementById("board-overall").hidden = board !== "overall";
+        });
+      }
+
+      document.getElementById("activity-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var ch = document.getElementById("act-ch").value;
+        var amt = Number(document.getElementById("act-amt").value);
+        var msg = "Logged +" + amt + " for " + ch + ".";
+
+        var cards = document.querySelectorAll(".ch-card");
+        for (var i = 0; i < cards.length; i++) {
+          if (cards[i].getAttribute("data-title") === ch) {
+            var bar = cards[i].querySelector(".ch-progress-bar");
+            var unit = cards[i].getAttribute("data-unit");
+            var next = Math.min(Number(bar.value) + amt, Number(bar.max));
+            var pct = Math.round((next / Number(bar.max)) * 100);
+            bar.value = next;
+            cards[i].querySelector(".ch-progress-text").textContent = next + " / " + bar.max + " " + unit;
+            cards[i].querySelector(".ch-progress-pct").textContent = pct + "%";
+
+            if (ch === "Movement Week") {
+              document.getElementById("finisher-bar").value = next;
+              var finisher = document.getElementById("finisher-item");
+              if (next >= Number(bar.max) && finisher.getAttribute("data-status") !== "unlocked") {
+                unlockBadge(finisher);
+                msg += " Challenge Finisher badge unlocked (+150 pts)!";
+              }
+            }
+          }
+        }
+
+        var logsEl = document.getElementById("stat-total-logs");
+        logsEl.textContent = String(Number(logsEl.textContent) + 1);
+        updateProgressSummary();
+
+        var out = document.getElementById("log-msg");
+        out.hidden = false;
+        out.textContent = msg;
+      });
+
+      var avatarPresets = {
+        sunrise: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='40' fill='%23ecdcbc'/%3E%3Ccircle cx='40' cy='34' r='14' fill='%23b8925a'/%3E%3Cpath d='M16 68c4-12 14-18 24-18s20 6 24 18' fill='%231a1d26'/%3E%3C/svg%3E",
+        forest: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='40' fill='%234e6843'/%3E%3Ccircle cx='40' cy='32' r='13' fill='%23f6efe2'/%3E%3Cpath d='M18 68c4-11 12-16 22-16s18 5 22 16' fill='%23f6efe2'/%3E%3C/svg%3E",
+        ocean: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='40' fill='%233f6f8c'/%3E%3Ccircle cx='40' cy='32' r='13' fill='%23fffdf9'/%3E%3Cpath d='M18 68c4-11 12-16 22-16s18 5 22 16' fill='%23fffdf9'/%3E%3C/svg%3E"
+      };
+
+      var account = {
+        signedIn: false,
+        name: "Guest Member",
+        email: "",
+        role: "Member",
+        bio: "Building calm daily habits",
+        avatar: avatarPresets.sunrise
+      };
+
+      var savedAccount = localStorage.getItem("wellnest-account");
+      if (savedAccount) {
+        account = JSON.parse(savedAccount);
+      }
+
+      function saveAndRenderAccount() {
+        localStorage.setItem("wellnest-account", JSON.stringify(account));
+        document.getElementById("header-user-name").textContent = account.signedIn ? account.name : "Guest";
+        document.getElementById("header-avatar").src = account.avatar;
+        document.getElementById("profile-pic").src = account.avatar;
+        document.getElementById("profile-name").textContent = account.name;
+        document.getElementById("profile-meta").textContent = account.role + " — " + account.bio;
+        document.getElementById("edit-name").value = account.name;
+        document.getElementById("edit-bio").value = account.bio;
+
+        var loginForm = document.getElementById("login-form");
+        var loggedInBox = document.getElementById("logged-in-box");
+        if (account.signedIn) {
+          loginForm.hidden = true;
+          loggedInBox.hidden = false;
+          document.getElementById("login-welcome").textContent =
+            "Signed in as " + account.name + " (" + account.role + ") — " + account.email;
+        } else {
+          loginForm.hidden = false;
+          loggedInBox.hidden = true;
+        }
+      }
+
+      document.getElementById("login-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        account.signedIn = true;
+        account.name = document.getElementById("login-name").value.trim();
+        account.email = document.getElementById("login-email").value.trim();
+        account.role = document.getElementById("login-role").value;
+        saveAndRenderAccount();
+      });
+
+      document.getElementById("logout-btn").addEventListener("click", function () {
+        account.signedIn = false;
+        account.name = "Guest Member";
+        account.email = "";
+        saveAndRenderAccount();
+      });
+
+      document.getElementById("pic-upload").addEventListener("change", function () {
+        var file = this.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          account.avatar = ev.target.result;
+          saveAndRenderAccount();
+          var msg = document.getElementById("profile-msg");
+          msg.hidden = false;
+          msg.textContent = "Profile picture updated!";
+        };
+        reader.readAsDataURL(file);
+      });
+
+      var presets = document.querySelectorAll(".avatar-preset");
+      for (var i = 0; i < presets.length; i++) {
+        presets[i].addEventListener("click", function () {
+          var key = this.getAttribute("data-avatar");
+          account.avatar = avatarPresets[key];
+          saveAndRenderAccount();
+        });
+      }
+
+      document.getElementById("profile-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var newName = document.getElementById("edit-name").value.trim();
+        var newBio = document.getElementById("edit-bio").value.trim();
+        if (newName) account.name = newName;
+        if (newBio) account.bio = newBio;
+        saveAndRenderAccount();
+        var msg = document.getElementById("profile-msg");
+        msg.hidden = false;
+        msg.textContent = "Profile saved!";
+      });
+
+      saveAndRenderAccount();
+    });
+  </script>
+</body>
+</html>
